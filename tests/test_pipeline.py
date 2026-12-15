@@ -5,6 +5,7 @@ import unittest
 from src.action_engine import assess_risk_and_actions
 from src.config import DB_PATH, MODELS_DIR
 from src.database import (
+    get_connection,
     get_database_summary,
     get_tickets_paginated,
     get_transactions_paginated,
@@ -139,6 +140,10 @@ class TestBankingPipeline(unittest.TestCase):
             latency_ms=12.5,
         )
         self.assertGreater(log_id, 0)
+        with get_connection(DB_PATH) as conn:
+            conn.execute("DELETE FROM ai_query_logs WHERE log_id = ?;", (log_id,))
+            conn.execute("DELETE FROM ai_query_logs WHERE query_text = 'Test query';")
+            conn.commit()
 
 
 if __name__ == "__main__":
